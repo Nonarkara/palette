@@ -22,6 +22,10 @@ Do not hand-edit the mirror. Coverage is selected close reading, not all five
 books completed. Original books remain private; no upstream hooks are executed.
 Automated checks are not a real-person Mama Rule or fluent-language review.
 
+## Governing design law
+
+THE BOOK (`/Users/nonarkara/Projects/_reference/THE-BOOK-Design-Scripture.md`) is the governing design scripture: MSH, anti-slop, glance path, kinetic grids, hierarchy, and spatial honesty are unified there. It supersedes MSH.md, glance-path, and kinetic-grids as the single source of design law; where it conflicts with this file on geometry or shipability, THE BOOK wins.
+
 ## Design read
 
 A colour plate becomes the entire room: one hard cut, one enormous plate number,
