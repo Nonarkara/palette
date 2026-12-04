@@ -70,14 +70,15 @@ export function fileCtx(abs, base, text) {
     text = fs.readFileSync(abs, "utf8");
   } else if (text.length > MAX_SCAN_BYTES) return skipped(rel, abs, text.length, `over ${Math.round(MAX_SCAN_BYTES / 1e6)} MB`);
   else if (text.includes("\0")) return skipped(rel, abs, text.length, "binary");
-  // Every exclusion is named, so a reader can tell a clean scan from a scan that read nothing.
-  // A file the owner marked is still an exclusion, so it goes through skipped() like a binary
-  // file, an oversized one or a denied symlink does. Example fixtures stay silent: they are
-  // deliberate test data, not something the scan could not read.
-  if (!process.env.NON_SLOP_INCLUDE_EXAMPLES) {
-    const head = text.slice(0, 400);
-    if (/non-slop-skip-file/.test(head)) return skipped(rel, abs, text.length, "marked non-slop-skip-file");
-    if (/non-slop-example|slop-example/.test(head)) return null;
+  // A marker comment buys a clean scan. It must therefore be reported, like every
+  // other exclusion, or it is the one path that can silence a finding with no
+  // trace. Upstream drops an example marker with `return null` and labels a
+  // skip only as "marked non-slop-skip-file". This repository does not: capture
+  // the marker and route both through skipped(), so the note can say example
+  // versus marked skip. STYLE.md, "The marker's reason was wrong".
+  const marker = /(non-slop-skip-file|non-slop-example|slop-example)/.exec(text.slice(0, 400));
+  if (marker && !process.env.NON_SLOP_INCLUDE_EXAMPLES) {
+    return skipped(rel, abs, text.length, marker[1] === "non-slop-example" || marker[1] === "slop-example" ? "example" : "marked skip");
   }
   // Rules read `text` with comments blanked (same length, newlines kept); allow comments are read from `raw`.
   const blank = (m) => m.replace(/[^\n]/g, " ");
